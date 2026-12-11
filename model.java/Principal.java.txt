@@ -1,0 +1,99 @@
+package view;
+
+import controller.FinancasController;
+import model.Categoria;
+import model.Transacao;
+import java.util.Scanner;
+
+public class Principal {
+    public static void main(String[] args) {
+        Scanner leitor = new Scanner(System.in);
+        FinancasController controller = new FinancasController();
+        int opcao = 0;
+
+        while (opcao != 4) {
+            System.out.println("\n--- MENU FINANCAS ---");
+            System.out.println("1 - Nova Transacao");
+            System.out.println("2 - Mostrar Tudo");
+            System.out.println("3 - Relatorio de Categorias");
+            System.out.println("4 - Sair");
+            System.out.print("Digite a opcao: ");
+
+            try {
+                opcao = Integer.parseInt(leitor.nextLine()); 
+
+                if (opcao == 1) {
+                    cadastrar(leitor, controller);
+                } else if (opcao == 2) {
+                    System.out.println("\n--- MINHAS TRANSACOES ---");
+                    for (Transacao t : controller.getLista()) {
+                        System.out.println(t.toString());
+                    }
+                } else if (opcao == 3) {
+                    controller.relatorioPorCategoria();
+                } else if (opcao == 4) {
+                    System.out.println("Saindo do programa...");
+                } else {
+                    System.out.println("Opcao invalida!");
+                }
+            } catch (Exception e) {
+                // Trata o erro se o usuario digitar letra no lugar do numero
+                System.out.println("Erro: Voce digitou uma letra, tente novamente.");
+            }
+        }
+        
+        leitor.close();
+    }
+
+    public static void cadastrar(Scanner leitor, FinancasController controller) {
+        System.out.print("Qual a descricao? ");
+        String desc = leitor.nextLine();
+
+        double valor = 0;
+        boolean digitouCerto = false;
+        
+        while (digitouCerto == false) {
+            System.out.print("Qual o valor? (use ponto ex: 50.0): ");
+            try {
+                valor = Double.parseDouble(leitor.nextLine());
+                digitouCerto = true;
+            } catch (Exception e) {
+                System.out.println("Valor errado, digite apenas numeros.");
+            }
+        }
+
+        System.out.print("Digite 1 para RECEITA ou 2 para DESPESA: ");
+        String opcTipo = leitor.nextLine();
+        String tipo = "";
+        
+        if (opcTipo.equals("1")) {
+            tipo = "RECEITA";
+        } else {
+            tipo = "DESPESA";
+        }
+
+        System.out.println("Escolha a categoria:");
+        System.out.println("1- ALIMENTACAO");
+        System.out.println("2- TRANSPORTE");
+        System.out.println("3- LAZER");
+        System.out.println("4- SALARIO");
+        System.out.print("Sua escolha: ");
+        String opcCat = leitor.nextLine();
+        
+        Categoria cat = Categoria.OUTROS; 
+        
+        if (opcCat.equals("1")) {
+            cat = Categoria.ALIMENTACAO;
+        } else if (opcCat.equals("2")) {
+            cat = Categoria.TRANSPORTE;
+        } else if (opcCat.equals("3")) {
+            cat = Categoria.LAZER;
+        } else if (opcCat.equals("4")) {
+            cat = Categoria.SALARIO;
+        }
+
+        Transacao nova = new Transacao(desc, valor, tipo, cat);
+        controller.salvar(nova);
+        System.out.println("Cadastrado com sucesso!");
+    }
+}
